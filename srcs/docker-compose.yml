@@ -1,0 +1,43 @@
+version: 
+services: 
+  mariadb: # everything nested here are mariadb exclusive
+    build: ./requirements/mariadb
+    image: mariadb
+    container_name: mariadb
+    restart: on-failure
+    networks:
+      - inception
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+    secrets:
+      - db_root_password
+      - db_password
+    expose:
+      - "3306"   # reachable by other containers on the network; not published to the host
+
+networks:
+  inception:
+    driver: bridge
+
+volumes: #each volume is independant
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/erbuffet/data/mariadb
+  wordpress_data:
+    driver: local
+    driver_opts:
+        type: none
+        o: bind
+        device: /home/erbuffet/data/wordpress
+
+secrets:
+  db_root_password:
+    file: ../../secrets/db_root_password.txt
+  db_password:
+    file: ../../secrets/db_password.txt
